@@ -1276,11 +1276,12 @@
   
     /* Compact & lower floating-card so model face stays clearly visible */
     .hero-visual {
-      margin-bottom: 24px;
+      margin-bottom: 64px;
     }
     .floating-card {
       right: 0;
-      bottom: -16px;
+      top: calc(100% - 2px);
+      bottom: auto;
       width: min(220px, 60%);
       padding: 14px 16px;
       border-radius: 16px;
@@ -1302,10 +1303,11 @@
     @media (max-width: 720px) {
       .hero-visual {
         min-height: 430px;
-        margin-bottom: 26px;
+        margin-bottom: 72px;
       }
       .floating-card {
-        bottom: -16px;
+        top: calc(100% - 2px);
+        bottom: auto;
         width: min(200px, 58%);
         padding: 11px 13px;
         border-radius: 14px;
