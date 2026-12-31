@@ -114,7 +114,13 @@
   .sec-cta{margin-top:30px; max-width:560px}
 
   .case-video{margin:0 auto 30px; max-width:340px}
+  .case-video-wrap{position:relative; border-radius:22px; overflow:hidden; background:#e9ded2}
   .case-video video{width:100%; aspect-ratio:9/16; object-fit:cover; border-radius:22px; display:block; background:#e9ded2}
+  .case-video-play{position:absolute; inset:0; margin:auto; width:74px; height:74px; padding:0; border:0; border-radius:50%; background:rgba(109,15,26,.88); display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,.28); transition:opacity .25s ease, transform .2s ease; -webkit-tap-highlight-color:transparent}
+  .case-video-play .tri{display:block; width:0; height:0; margin-left:5px; border-style:solid; border-width:12px 0 12px 20px; border-color:transparent transparent transparent #fff}
+  .case-video-play:active{transform:scale(.94)}
+  .case-video-play:focus-visible{outline:3px solid #fff; outline-offset:-5px}
+  .case-video-play.is-hidden{opacity:0; pointer-events:none}
   .case-video figcaption{text-align:center; font-size:13.5px; color:var(--muted); padding:10px 4px 2px}
   .case-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
   .case-grid figure{margin:0}
@@ -312,7 +318,10 @@
       <h2>과하지 않게, 본래 내 눈썹처럼</h2>
       <p class="sec-copy">눈썹 하나로 얼굴의 분위기는 달라질 수 있습니다. 오르다브로우는 얼굴을 이해하는 디자인으로 자연스러운 변화를 만듭니다. 여성 자연눈썹부터 콤보, 섀도우, 남성 눈썹까지 획일적인 모양이 아닌 얼굴에 맞는 방향으로 디자인합니다.</p>
       <figure class="case-video">
-        <video id="caseVideo" src="assets/case-video-v2.mp4" poster="assets/case-video-poster.jpg" muted loop playsinline preload="none" aria-label="오르다브로우 결눈썹 시술 영상"></video>
+        <div class="case-video-wrap">
+          <video id="caseVideo" src="assets/case-video-v2.mp4" poster="assets/case-video-poster.jpg" muted loop playsinline webkit-playsinline preload="metadata" aria-label="오르다브로우 결눈썹 시술 영상"></video>
+          <button class="case-video-play" id="caseVideoPlay" type="button" aria-label="결눈썹 시술 영상 재생"><span class="tri" aria-hidden="true"></span></button>
+        </div>
         <figcaption>영상으로 보는 결눈썹 시술 결과</figcaption>
       </figure>
       <div class="case-grid">
@@ -581,17 +590,44 @@
   (function () {
     var video = document.getElementById("caseVideo");
     if (!video) return;
+    var playBtn = document.getElementById("caseVideoPlay");
     video.muted = true;
+
+    function hidePlay() {
+      if (!playBtn) return;
+      playBtn.classList.add("is-hidden");
+      playBtn.setAttribute("aria-hidden", "true");
+      playBtn.tabIndex = -1;
+    }
+    function showPlay() {
+      if (!playBtn) return;
+      playBtn.classList.remove("is-hidden");
+      playBtn.removeAttribute("aria-hidden");
+      playBtn.tabIndex = 0;
+    }
+
+    // Autoplay can be refused (iOS Low Power Mode, in-app browsers, data saver).
+    // The overlay button stays up in that case so a tap still starts playback.
+    function play() {
+      var p = video.play();
+      if (p && p.then) p.then(hidePlay, showPlay);
+      else if (!video.paused) hidePlay();
+    }
+
+    if (playBtn) {
+      playBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        play();
+      });
+    }
+    video.addEventListener("playing", hidePlay);
+    video.addEventListener("pause", showPlay);
+    video.addEventListener("error", showPlay);
 
     // Respect reduced-motion: leave the poster up, let the visitor press play.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      video.setAttribute("controls", "");
+      showPlay();
       return;
-    }
-
-    function play() {
-      var promise = video.play();
-      if (promise && promise.catch) promise.catch(function () {});
     }
 
     if (!("IntersectionObserver" in window)) {
